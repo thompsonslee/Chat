@@ -26,11 +26,14 @@ void Server::setupPaths(){
     this->get("/style.css", [](const Request &req, Response &res){
         res.setContent_type("text/css; charset=UTF-8");
         res.setBody(readFile("./src/front/style.css"));
+
+        res.send();
     });
     this->get("/app.js", [](const Request &req, Response &res){
         res.setContent_type("text/javascript; charset=UTF-8");
         res.setBody(readFile("./src/front/dist/app.js"));
 
+        res.send();
     });
 }
 
