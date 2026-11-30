@@ -1,4 +1,3 @@
-make
 CXX      := g++
 CXXFLAGS := -std=c++17 -Wall -I/opt/homebrew/include -I.
 LDFLAGS  := -L/opt/homebrew/lib
