@@ -1,11 +1,50 @@
 #include "server.h"
+#include "HttpMessage.h"
+#include <stdexcept>
 
 std::string readFile(const std::string& path) {
     std::ifstream f(path, std::ios::binary);
+    if(!f.is_open()){
+        std::string err = "could not open file at path: ";
+        err += path;
+        throw std::runtime_error(err);
+    }
     std::stringstream ss;
     ss << f.rdbuf();
     return ss.str();
 }
+
+void Server::setupPaths(){
+    this->get("/", [](const Request &req, Response &res){
+        res.setContent_type("text/html; charset=UTF-8");
+
+        res.setBody(readFile("./src/front/html/index.html"));
+
+        res.send();
+    });
+
+    this->get("/style.css", [](const Request &req, Response &res){
+        res.setContent_type("text/css; charset=UTF-8");
+        res.setBody(readFile("./src/front/style.css"));
+    });
+    this->get("/app.js", [](const Request &req, Response &res){
+        res.setContent_type("text/javascript; charset=UTF-8");
+        res.setBody(readFile("./src/front/dist/app.js"));
+
+    });
+}
+
+Server::Server(){
+    setupPaths();
+}
+
+void Server::get(std::string path, handler getHandler){
+    getHandlers.try_emplace(path, getHandler);
+};
+
+void Server::post(std::string path, handler getHandler){
+    postHandlers.try_emplace(path, getHandler);
+};
 
 void Server::start(){
 
@@ -31,6 +70,7 @@ void Server::start(){
 
     while(true){
         int client = accept(server, nullptr, nullptr);
+
         if(client < 0){
             continue;
         }
@@ -41,47 +81,31 @@ void Server::start(){
         if(n > 0){
             buf[n] = '\0';
             std::string req(buf, n);
-            int start = req.find('/');
-            int end = req.find(' ', start);
 
-            std::string requestedData = req.substr(start, end - start);
-
-            std::cout << "request: " << req << std::endl;
-            std::cout << "type: " << requestedData << std::endl;
+            Request request(req);
+            //int start = req.find('/');
+            //int end = req.find(' ', start);
             
-            std::string response;
-
-            if(requestedData == "/"){
-
-            std::string body = readFile("./front/index.html");
+            //std::string type = req.substr(' ');
+            //std::string requestedData = req.substr(start, end - start);
             
-            response =
-                "HTTP/1.1 200 OK\r\n"
-                "Content-Type: text/html\r\n"
-                "Content-Length: " + std::to_string(body.size()) + "\r\n"
-                "Connection: close\r\n"
-                "\r\n" + body;
+            //std::cout << "request: " << req << std::endl;
+            //std::cout << "type: " << requestedData << std::endl;
+            
+            Response response(client);
+            if(request.getMethod() == Method::GET){
+                if(getHandlers.find(request.getPath()) == getHandlers.end()){
+                    std::cout << "could not find handler for path: " << request.getPath() << std::endl;
+                    continue;
+                }
 
-            } else if (requestedData == "/style.css"){
-                std::string body = readFile("./front/style.css");
-                response =
-                    "HTTP/1.1 200 OK\r\n"
-                    "Content-Type: text/css\r\n"
-                    "Content-Length: " + std::to_string(body.size()) + "\r\n"
-                    "Connection: close\r\n"
-                    "\r\n" + body;                
-            } else if (requestedData == "/app.js"){
-                std::string body = readFile("./front/dist/app.js");
-                response =
-                    "HTTP/1.1 200 OK\r\n"
-                    "Content-Type: text/javascript\r\n"
-                    "Content-Length: " + std::to_string(body.size()) + "\r\n"
-                    "Connection: close\r\n"
-                    "\r\n" + body;                
+            getHandlers.at(request.getPath())(request,response);
+                        
+            } else if (request.getMethod() == Method::POST){
+                postHandlers.find(request.getPath())->second(request,response);
             }
-
-            write(client, response.data(), response.size());
         }
+
         close(client);
     }
 }
