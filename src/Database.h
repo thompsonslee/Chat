@@ -27,6 +27,7 @@ class DatabaseQuery{
         int getNum(int rowCol);
         std::optional<Hash> getHash(int rowCol);
         std::optional<Salt> getSalt(int rowCol);
+        std::ostream &operator<<(std::ostream &os, const Response &res){
     private:
         sqlite3 *dbConnection;
         sqlite3_stmt *statement;

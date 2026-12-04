@@ -4,6 +4,7 @@
 
 class User{
     private:
+        int id;
         std::string username;
         Hash hash;
         Salt salt;
@@ -12,7 +13,8 @@ class User{
         User();
         User(std::string &username, std::string &password);
         User(std::string &username, std::string &password, Salt &salt);
-        User(std::string &username, Hash &hash, Salt &salt);
+        User(int id, std::string &username, Hash &hash, Salt &salt);
+        int getID(){return this->id;};
         std::string getUserName(){return this->username;};
         Hash getHash(){return this->hash;};
         Salt getSalt(){return this->salt;};

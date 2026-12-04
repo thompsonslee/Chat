@@ -16,8 +16,9 @@ User::User(std::string &username, std::string &password, Salt &salt)
     this->hash = Hasher::hash(password, salt);
 }
 
-User::User(std::string &username, Hash &hash, Salt &salt)
-    :username(username)
+User::User(int id, std::string &username, Hash &hash, Salt &salt)
+    :id(id)
+    ,username(username)
     ,hash(hash)
     ,salt(salt)
 { }

@@ -18,6 +18,13 @@ Database::Database(){
         std::string errStr(std::string("failed to open db. errorCode: ") + sqlite3_errstr(errCode));
         throw std::runtime_error(errStr);
     };
+
+    std::string createSessionTableSQLString =
+R"(CREATE TABLE IF NOT EXISTS sessions(
+    sessionID   INTEGER PRIMARY KEY,
+    userID      INTEGER NOT NULL ,
+    )
+)";
     
     std::string createUserTableSQLString = 
 R"(CREATE TABLE IF NOT EXISTS users(
@@ -27,10 +34,12 @@ R"(CREATE TABLE IF NOT EXISTS users(
     salt        BLOB NOT NULL 
     )
 )";
-    DatabaseQuery dq(dbConnection, createUserTableSQLString);
+    DatabaseQuery createUserTableQuery(dbConnection, createUserTableSQLString);
+    DatabaseQuery createSessionTableQuery(dbConnection, createSessionTableSQLString);
 
 
-    int stepErrCode = dq.step();
+    int sessionErrorCode = createUserTableQuery.step();
+    int userErrorCode= createSessionTableQuery.step();
     //Todo: check err code
 }
 

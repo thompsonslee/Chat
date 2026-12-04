@@ -1,4 +1,5 @@
 #include "Cookie.h"
+#include <sstream>
 #include <stdexcept>
 #include <string>
 
@@ -25,6 +26,23 @@ Cookie::Cookie()
     ,cookieContent(genSessionID())
 { }
 
+
+Cookie::Cookie(std::string &str){
+    
+    int equalsIndex = str.find("=");
+
+    if(equalsIndex == std::string::npos){
+        throw new std::runtime_error("attempt to parse set-cookie string failed");
+    }
+
+    cookieName = str.substr(0, equalsIndex);
+
+    cookieContent = 
+            str.substr(equalsIndex +1,
+            str.find(';') - equalsIndex
+            );
+};
+
 std::string Cookie::toString() const{
     std::string cookieStr;
 
@@ -44,3 +62,7 @@ std::string Cookie::getCookieContent() const{
     return cookieContent;
 }
 
+std::ostream &operator<<(std::ostream &os, const Cookie &cookie){
+    os << cookie.toString();
+    return os;
+};

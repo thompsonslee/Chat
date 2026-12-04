@@ -4,6 +4,8 @@
 #include <string>
 #include <unordered_map>
 #include <iostream>
+#include <vector>
+#include "Cookie.h"
 
 enum class Method{
     GET,
@@ -71,12 +73,14 @@ class Request : public HttpMessage{
         Request(std::string &http);
         Method getMethod();
         std::string getPath();
+        std::string getBody() const;
+        std::optional<Cookie> getCookie();
         friend std::ostream &operator<<(std::ostream &, const Request &);
 
     private:
         Method method;
         std::string path;
-
+        std::optional<Cookie> cookie;
 
 };
 
@@ -90,11 +94,13 @@ class Response : public HttpMessage{
         void setStatus_code(int status_code);
         void setBody(std::string body);
         std::string responseToString() const;
+        void addCookie(Cookie &cookie);
         friend std::ostream &operator<<(std::ostream &, const Response&);
 
     private:
         int client = -1;
         int status_code = 200;
+        std::vector<Cookie> cookies;
     
 };
 

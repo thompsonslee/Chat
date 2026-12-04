@@ -2,14 +2,15 @@
 #include "models/Hasher.h"
 #include "Database.h"
 #include "./repositories/UserRepo.h"
+#include "./repositories/SessionRepo.h"
+#include "./Storage.h"
 #include <stdexcept>
 
 void runTests();
 
 int main(){
-
-    //runTests();
-    Server server = Server();
+    Storage storage{};
+    Server server = Server(&storage);
     server.start();
 }
 

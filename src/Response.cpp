@@ -26,7 +26,15 @@ std::string Response::responseToString() const{
     std::string response;
     response += "HTTP/1.1 " + std::to_string(this->status_code);
     response += " OK\r\n";
-    response += "content_length: " + std::to_string(body.size()) + "\r\n\r\n";
+    response += "content_length: " + std::to_string(body.size()) + "\r\n";
+    
+    if(!cookies.empty()){
+        for(const Cookie &cookie : cookies){
+            response += "Set-Cookie:" + cookie.toString() += "\r\n";
+        }
+    }
+    
+    response += "\r\n";
     response += body;
     return response;
 
@@ -38,6 +46,10 @@ void Response::send(){
 
     std::string response = responseToString();
     write(client, response.data(), response.size());
+}
+
+void Response::addCookie(Cookie &cookie){
+    cookies.push_back(cookie);
 }
 
 

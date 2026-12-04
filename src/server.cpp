@@ -1,6 +1,11 @@
 #include "server.h"
 #include "HttpMessage.h"
+#include "Storage.h"
+#include "./models/Session.h"
+#include <optional>
 #include <stdexcept>
+
+using nlohmann::json;
 
 std::string readFile(const std::string& path) {
     std::ifstream f(path, std::ios::binary);
@@ -29,15 +34,51 @@ void Server::setupPaths(){
 
         res.send();
     });
+
     this->get("/app.js", [](const Request &req, Response &res){
         res.setContent_type("text/javascript; charset=UTF-8");
         res.setBody(readFile("./src/front/dist/app.js"));
 
         res.send();
     });
+
+    this->get("/login.html", [](const Request &req, Response &res){
+        res.setContent_type("text/html; charset=UTF-8");
+        res.setBody(readFile("./src/front/html/login.html"));
+
+        res.send();
+    });
+
+    this->get("/login", [storage = this->storage](const Request &req, Response &res){
+
+        //find session if there
+        json body = json::parse(req.getBody());
+
+        if(body.is_null()){
+            res.setStatus_code(400);
+            res.send();
+            return;
+        }
+        
+        int userId= body["ID"];
+
+        std::optional<Session> session = storage->sessionRepo.getSession(userId);
+
+        if(session == std::nullopt){
+            res.setStatus_code(404);
+            res.send();
+            return;
+        }
+
+
+
+
+
+
+    });
 }
 
-Server::Server(){
+Server::Server(Storage *storage) : storage(storage){
     setupPaths();
 }
 

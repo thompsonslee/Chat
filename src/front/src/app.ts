@@ -1,25 +1,39 @@
 console.log("hello!!");
 
-const link = "http://localhost:3000"
-//need to check cookies
+
+
+const link = "http://localhost:8080"
+
+
+//need to check cookies. if no cookie, go login screen
 const body = document.body;
+
+
+
 
 interface html{
     login: string,
 }
 
 async function main(){
-    const login: string = await getLoginHTML()
+    const login: string = await getHTML("/login.html")
+
     document.body.innerHTML = login;
 }
 
-async function getLoginHTML():Promise<string> {
-    const res = await fetch(link + "login");
 
-    if(res.ok){
-        return res.text();
+async function getHTML(name:string):Promise<string> {
+
+    const http = {
+        method: "GET", 
+        Headers: {
+            "Content-Type ": "application/json"
+        }
     }
-    throw new Error("failed to fetch loginHTML");
-}
-//if no cookie, fetch login screen html
 
+    const res:Response = await fetch(link + name, http);
+
+    return res.text();
+}
+main();
+//if no cookie, fetch login screen html

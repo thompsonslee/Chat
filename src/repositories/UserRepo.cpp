@@ -4,25 +4,16 @@
 #include <string>
 #include <iostream>
 
-std::optional<User> UserRepo::getUser(std::string &username){
 
-    DatabaseQuery dbQuery(
-            db->getDbConnection(), 
-            R"(
-SELECT username,hash,salt
-FROM users
-WHERE username = ?
-    )");
+std::optional<User> UserRepo::getUser(DatabaseQuery *dbQuery){
+    dbQuery->step();
 
-    dbQuery.bind(1,username);
-    dbQuery.step();
-
-    if(dbQuery.getResultsCount() == 0){
+    if(dbQuery->getResultsCount() == 0){
         return std::nullopt;
     }
-
-    std::optional<Hash> hash = dbQuery.getHash(1);
-    std::optional<Salt> salt = dbQuery.getSalt(2);
+    int id = dbQuery->getNum(0);
+    std::optional<Hash> hash = dbQuery->getHash(2);
+    std::optional<Salt> salt = dbQuery->getSalt(3);
     
     if(hash == std::nullopt){
         throw new std::runtime_error("hash provided by dbQuery is null");
@@ -30,12 +21,41 @@ WHERE username = ?
     if(salt == std::nullopt){
         throw new std::runtime_error("salt provided by dbQuery is null");
     }
+    std::string username = dbQuery->getText(1);
 
     return User(
+        id,
         username, 
         hash.value(),
         salt.value()
         );
+}
+
+std::optional<User> UserRepo::getUser(int id){
+    DatabaseQuery dbQuery(
+            db->getDbConnection(), 
+            R"(
+SELECT *
+FROM users
+WHERE ID = ?
+    )");
+    dbQuery.bind(0, id);
+
+    return getUser(&dbQuery);
+}
+
+std::optional<User> UserRepo::getUser(std::string &username){
+
+    DatabaseQuery dbQuery(
+            db->getDbConnection(), 
+            R"(
+SELECT *
+FROM users
+WHERE username = ?
+    )");
+
+    dbQuery.bind(0, username);
+    return getUser(&dbQuery);
 };
 
 std::optional<User> UserRepo::getUser(std::string &username, std::string &password){
