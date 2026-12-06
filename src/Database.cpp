@@ -3,6 +3,7 @@
 #include <optional>
 #include <stdexcept>
 #include <iostream>
+#include <string>
 
 
 Database::Database(){
@@ -21,9 +22,9 @@ Database::Database(){
 
     std::string createSessionTableSQLString =
 R"(CREATE TABLE IF NOT EXISTS sessions(
-    sessionID   INTEGER PRIMARY KEY,
-    userID      INTEGER NOT NULL ,
-    )
+    sessionID   TEXT PRIMARY KEY,
+    userID      INTEGER NOT NULL
+    );
 )";
     
     std::string createUserTableSQLString = 
@@ -32,7 +33,7 @@ R"(CREATE TABLE IF NOT EXISTS users(
     username    TEXT NOT NULL UNIQUE,
     hash        BLOB NOT NULL,
     salt        BLOB NOT NULL 
-    )
+    );
 )";
     DatabaseQuery createUserTableQuery(dbConnection, createUserTableSQLString);
     DatabaseQuery createSessionTableQuery(dbConnection, createSessionTableSQLString);
@@ -43,17 +44,27 @@ R"(CREATE TABLE IF NOT EXISTS users(
     //Todo: check err code
 }
 
+
+void Database::clearDB(){
+    std::string sql =
+R"(
+DELETE FROM sessions;
+DELETE FROM users;
+)";
+
+    DatabaseQuery clearDBQuery(dbConnection, sql);
+
+    clearDBQuery.step();
+
+}
+
 void Database::execQuery(std::string &SQL){
 
 }
 
-void Database::test(){
-    
-}
-
 DatabaseQuery::DatabaseQuery(sqlite3 *dbConnection, const std::string &SQL){
     if(dbConnection == nullptr){
-        throw new std::runtime_error("databaseQuery was provided a null pointer for *dbConnection");
+        throw std::runtime_error("databaseQuery was provided a null pointer for *dbConnection");
     }
 
     this->dbConnection = dbConnection;
@@ -70,8 +81,10 @@ DatabaseQuery::DatabaseQuery(sqlite3 *dbConnection, const std::string &SQL){
     if(errCode != 0){
         std::string err = "failed to prepare SQL Statement. error: ";
         std::string sqlErrCodestr (sqlite3_errstr(errCode));
+        err += sqlErrCodestr + "\n";
+        err += "SQL provided: " + SQL + "\n";
 
-        throw std::runtime_error(err + sqlErrCodestr);
+        throw std::runtime_error(err);
     }
 }
 
@@ -81,15 +94,24 @@ int DatabaseQuery::step(){
 
 
 void DatabaseQuery::bind(int index, const std::string &text){
-    if(sqlite3_bind_text(
+
+
+    int errCode = sqlite3_bind_text(
                 this->statement, 
                 index, 
                 text.data(),
                 text.size(),
                 SQLITE_TRANSIENT
-                )
-       != 0){
-        throw new std::runtime_error("failed to bind text to SQL statement");
+                );
+
+    if(errCode != 0){
+        std::string err = "failed to bind text to SQL statement\n";
+
+        err += "error code: " + std::string(sqlite3_errstr(errCode)) + "\n";
+        err += "index provided: " + std::to_string(index) + "\n";
+        err += "text provided: " + text + "\n";
+
+        throw std::runtime_error(err);
       }
 }
 
@@ -100,7 +122,7 @@ void DatabaseQuery::bind(int index, int num){
                 num
                 )
        != 0){
-        throw new std::runtime_error("failed to bind number to SQL statement");
+        throw std::runtime_error("failed to bind number to SQL statement");
       }
 }
 
@@ -130,7 +152,7 @@ void DatabaseQuery::bindblob(int index, const unsigned char *blob, int size){
                 )
             != 0){
 
-        throw new std::runtime_error("failed to bind blob to SQL statement");
+        throw std::runtime_error("failed to bind blob to SQL statement");
     }
 }
 std::string DatabaseQuery::getText(int rowCol){
@@ -183,3 +205,5 @@ std::optional<Salt> DatabaseQuery::getSalt(int rowCol){
 int DatabaseQuery::getResultsCount(){
     return sqlite3_column_count(this->statement);
 };
+
+

@@ -74,13 +74,13 @@ class Request : public HttpMessage{
         Method getMethod();
         std::string getPath();
         std::string getBody() const;
-        std::optional<Cookie> getCookie();
+        std::optional<std::string> getCookieField(){return this->cookieField;};
         friend std::ostream &operator<<(std::ostream &, const Request &);
 
     private:
         Method method;
         std::string path;
-        std::optional<Cookie> cookie;
+        std::string cookieField;
 
 };
 

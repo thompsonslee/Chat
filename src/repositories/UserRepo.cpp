@@ -16,10 +16,10 @@ std::optional<User> UserRepo::getUser(DatabaseQuery *dbQuery){
     std::optional<Salt> salt = dbQuery->getSalt(3);
     
     if(hash == std::nullopt){
-        throw new std::runtime_error("hash provided by dbQuery is null");
+        throw std::runtime_error("hash provided by dbQuery is null");
     };
     if(salt == std::nullopt){
-        throw new std::runtime_error("salt provided by dbQuery is null");
+        throw std::runtime_error("salt provided by dbQuery is null");
     }
     std::string username = dbQuery->getText(1);
 
@@ -39,7 +39,7 @@ SELECT *
 FROM users
 WHERE ID = ?
     )");
-    dbQuery.bind(0, id);
+    dbQuery.bind(1, id);
 
     return getUser(&dbQuery);
 }
@@ -54,7 +54,7 @@ FROM users
 WHERE username = ?
     )");
 
-    dbQuery.bind(0, username);
+    dbQuery.bind(1, username);
     return getUser(&dbQuery);
 };
 

@@ -44,19 +44,19 @@ void Hasher::test(){
    
     try{
         if(salt1 == salt2){
-            throw new std::runtime_error("separate generated salts are identical");
+            throw std::runtime_error("separate generated salts are identical");
         } else {
             std::cout << "test1 passed" << std::endl;
         }
 
         if(pwHash != pwHash2){
-            throw new std::runtime_error("pw's dont match");
+            throw std::runtime_error("pw's dont match");
         } else {
             std::cout << "test2 passed" << std::endl;
         }
 
         if(pwHash == pwHash3){
-            throw new std::runtime_error("pw's match");
+            throw std::runtime_error("pw's match");
         } else {
             std::cout << "test3 passed" << std::endl;
         }

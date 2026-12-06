@@ -1,4 +1,3 @@
-
 #pragma once
 #include "./Cookie.h"
 #include "./Database.h"
@@ -7,7 +6,7 @@
 class Storage{
 public:
     Storage();
-    ~Storage();
+    ~Storage() = default;
     Database database;
     UserRepo userRepo;
     SessionRepo sessionRepo;

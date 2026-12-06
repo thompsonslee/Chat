@@ -26,16 +26,17 @@ Request::Request(std::string &http){
     
     //dont do anything with version at the moment
     std::string version;
+
     while(stream >> token){
         if(token == "Cookie"){
-            if(this->cookie.has_value()){
+            if(!this->cookieField.empty()){
                 throw std::runtime_error("cookie for request has already been set. currently no support for multiple cookies )");
             }
-
-            std::string cookiestr;
-            std::getline(stream, cookiestr);
-            this->cookie = Cookie(cookiestr);
             
+            std::string cookieContent;
+            std::getline(stream, cookieField);
+            cookieField = "Cookie:";
+            cookieField += cookieContent;
             //go back one
             stream.seekg(-1, std::ios::cur);
             continue;
@@ -46,10 +47,6 @@ Request::Request(std::string &http){
     }
 
     
-}
-
-std::optional<Cookie> Request::getCookie(){
-    return cookie;
 }
 
 std::string Request::getBody() const {

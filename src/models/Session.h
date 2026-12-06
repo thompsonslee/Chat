@@ -1,12 +1,16 @@
 #pragma once
 
+#include <string>
 class Session{
     public:
-        Session(int sessionID, int userID);
-        ~Session();
-        int getSessionID() const {return this->sessionID;};
+    Session(std::string sessionID, int userID)
+        :sessionID(sessionID)
+        ,userID(userID)
+    { }
+        ~Session() = default;
+        std::string getSessionID() const {return this->sessionID;};
         int getUserID() const {return this->userID;};
     private:
-        int sessionID;
+        std::string sessionID;
         int userID;
 };

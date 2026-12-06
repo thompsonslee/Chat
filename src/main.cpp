@@ -1,3 +1,4 @@
+#include "Tests.h"
 #include "server.h"
 #include "models/Hasher.h"
 #include "Database.h"
@@ -9,9 +10,14 @@
 void runTests();
 
 int main(){
-    Storage storage{};
-    Server server = Server(&storage);
-    server.start();
+
+    Test test{};
+    
+    test.runAllTests();
+
+    //Storage storage{};
+    //Server server = Server(&storage);
+    //server.start();
 }
 
 void runTests(){

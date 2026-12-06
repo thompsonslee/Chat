@@ -12,41 +12,43 @@ std::string SameSiteEnumToStr(SameSite sameSite){
 }
 
 std::string genSessionID(){
+
     unsigned char buf[32];
     randombytes_buf(buf, 32);
     
-    char hex[32];
-    sodium_bin2hex(hex, 32, buf, 32);
+    char hex[65];
+    sodium_bin2hex(hex, 65, buf, 32);
 
     return std::string(hex);
 }
 
 Cookie::Cookie()
-    :cookieName("session")
-    ,cookieContent(genSessionID())
+    :paramName("session")
+    ,paramContent(genSessionID())
 { }
 
+//this was a stupid idea 
 
-Cookie::Cookie(std::string &str){
-    
-    int equalsIndex = str.find("=");
-
-    if(equalsIndex == std::string::npos){
-        throw new std::runtime_error("attempt to parse set-cookie string failed");
-    }
-
-    cookieName = str.substr(0, equalsIndex);
-
-    cookieContent = 
-            str.substr(equalsIndex +1,
-            str.find(';') - equalsIndex
-            );
-};
+//Cookie::Cookie(std::string &str){
+//    
+//    int equalsIndex = str.find("=");
+//
+//    if(equalsIndex == std::string::npos){
+//        throw new std::runtime_error("attempt to parse set-cookie string failed");
+//    }
+//
+//    paramName = str.substr(0, equalsIndex);
+//
+//    paramContent = 
+//            str.substr(equalsIndex +1,
+//            str.find(';') - equalsIndex
+//            );
+//};
 
 std::string Cookie::toString() const{
     std::string cookieStr;
 
-    cookieStr += cookieName + "=" + cookieContent + ";";
+    cookieStr += paramName + "=" + paramContent + ";";
     cookieStr += "SameSite=" + SameSiteEnumToStr(sameSite);
     
     if(secure){
@@ -58,8 +60,8 @@ std::string Cookie::toString() const{
     return cookieStr; 
 }
 
-std::string Cookie::getCookieContent() const{
-    return cookieContent;
+std::string Cookie::getParamContent() const{
+    return paramContent;
 }
 
 std::ostream &operator<<(std::ostream &os, const Cookie &cookie){
