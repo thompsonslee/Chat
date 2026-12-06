@@ -39,5 +39,12 @@ VALUES (?,?)
 };
 
 void SessionRepo::removeSession(int userId){
+    std::string sql = R"(
+DELETE FROM sessions
+WHERE userID = ?
+    )";
 
+    DatabaseQuery dbQuery(this->db->getDbConnection(), sql);
+    dbQuery.bind(1, userId);
+    dbQuery.step();
 }
